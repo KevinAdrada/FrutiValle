@@ -14,7 +14,7 @@ const BOTONES = [
   { texto: 'Inicio', icono: '🏠', ruta: '/', exacta: true },
   { texto: 'Vitrina', icono: '🛍️', ruta: '/catalogo', exacta: false },
   { texto: 'Mi canasta', icono: '🛒', ruta: '/canasta', exacta: true },
-  { texto: 'Mi pedido', icono: '🧾', ruta: '/pedido', exacta: true },
+  { texto: 'Mi pedido', icono: '🧾', ruta: '/canasta/pedido', exacta: true },
 ];
 
 function Navbar() {

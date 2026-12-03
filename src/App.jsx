@@ -5,7 +5,7 @@
 import { Routes, Route } from 'react-router-dom';
 
 // Layout general (estructura estática de la página)
-import Layout from './layouts/Layout.jsx';
+import Layout from './layouts/Layout1.jsx';
 
 // Las dos Sections (cada una con su propio <Outlet/>)
 import SectionCatalogo from './sections/SectionCatalogo.jsx';
@@ -33,7 +33,7 @@ function App() {
           <Route path="axios" element={<ProductosAxios />} />
         </Route>
 
-        ---------- SECTION 2: COMPRAS ----------
+        {/* ---------- SECTION 2: COMPRAS ---------- */}
         <Route path="canasta" element={<SectionCompras />}>
           <Route index element={<Carrito />} />
           <Route path="pedido" element={<Resumen />} />
