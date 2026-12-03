@@ -1,7 +1,7 @@
 
 // ProductosAxios.jsx — CONSUMO DE API CON AXIOS
 // Ruta: /catalogo/axios (hija de SectionCatalogo)
-// API libre: DummyJSON -> https://dummyjson.com/products
+// API libre: DummyJSON -> https://dummyjson.com/products/category/groceries
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -10,24 +10,11 @@ import { apiDummy } from '../services/apiDummy.js';
 import { useCarritoStore } from '../store/useCarritoStore.js';
 import { formatearPrecio } from '../utils/formato.js';
 
-// Algunas categorías que existen en DummyJSON
-const CATEGORIAS = [
-  { valor: 'todas', texto: 'Todas' },
-  { valor: 'groceries', texto: 'Mercado' },
-  { valor: 'beauty', texto: 'Belleza' },
-  { valor: 'smartphones', texto: 'Celulares' },
-  { valor: 'laptops', texto: 'Portátiles' },
-  { valor: 'home-decoration', texto: 'Hogar' },
-];
-
 function ProductosAxios() {
-  //estados locales 
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
-  const [categoria, setCategoria] = useState('todas');
 
-  //estado con zustand
   const agregarProducto = useCarritoStore((state) => state.agregarProducto);
 
   useEffect(() => {
@@ -37,25 +24,19 @@ function ProductosAxios() {
       try {
         setCargando(true);
 
-        // Elegimos el endpoint según la categoría seleccionada
-        const endpoint =
-          categoria === 'todas'
-            ? '/products?limit=24'
-            : `/products/category/${categoria}`;
-
-        // Axios: la respuesta ya viene convertida en "data"
-        const respuesta = await apiDummy.get(endpoint, {
+        const respuesta = await apiDummy.get('/products/category/groceries', {
           signal: controlador.signal,
         });
 
-        // DummyJSON responde { products: [...], total, skip, limit }
-        const normalizados = respuesta.data.products.map((p) => ({
-          id: `dj-${p.id}`, // prefijo para no chocar con FakeStore
-          titulo: p.title,
-          precio: p.price,
-          imagen: p.thumbnail,
-          categoria: p.category,
-        }));
+        const normalizados = respuesta.data.products
+          .filter((p) => Array.isArray(p.tags) && p.tags.includes('fruits'))
+          .map((p) => ({
+            id: `dj-${p.id}`,
+            titulo: p.title,
+            precio: p.price,
+            imagen: p.thumbnail,
+            categoria: 'Frutas',
+          }));
 
         setProductos(normalizados);
         setError(null);
@@ -71,9 +52,9 @@ function ProductosAxios() {
 
     cargarProductos();
 
-    // Limpieza: si la categoría cambia rápido, cancelamos la anterior
+    // Limpieza: cancelamos la petición si el componente se desmonta
     return () => controlador.abort();
-  }, [categoria]);
+  }, []);
 
   return (
     <div>
@@ -81,20 +62,6 @@ function ProductosAxios() {
         <h2 className="catalogo__titulo">
           DummyJSON <span className="etiqueta etiqueta--axios">Axios</span>
         </h2>
-
-        {/* Select CONTROLADO: al cambiar, se dispara el useEffect */}
-        <select
-          className="buscador"
-          value={categoria}
-          onChange={(e) => setCategoria(e.target.value)}
-          aria-label="Filtrar por categoría"
-        >
-          {CATEGORIAS.map((c) => (
-            <option key={c.valor} value={c.valor}>
-              {c.texto}
-            </option>
-          ))}
-        </select>
       </div>
 
       {/* Render condicional con operadores ternarios */}

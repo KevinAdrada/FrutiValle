@@ -1,6 +1,6 @@
 // ProductosFetch.jsx — CONSUMO DE API CON FETCH
 // Ruta: /catalogo (index de SectionCatalogo)
-// API libre: FakeStoreAPI  -> https://fakestoreapi.com/products
+// API libre: DummyJSON -> https://dummyjson.com/products/category/groceries
 
 
 import { useState, useEffect } from 'react';
@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react';
 import { useCarritoStore } from '../store/useCarritoStore.js';
 import { formatearPrecio } from '../utils/formato.js';
 
-const URL_FAKESTORE = 'https://fakestoreapi.com/products';
+const URL_FRUTAS = 'https://dummyjson.com/products/category/groceries';
 
 function ProductosFetch() {
 
@@ -29,7 +29,7 @@ function ProductosFetch() {
         setCargando(true);
 
         // 1. Hacemos la petición
-        const respuesta = await fetch(URL_FAKESTORE, {
+        const respuesta = await fetch(URL_FRUTAS, {
           signal: controlador.signal,
         });
 
@@ -41,14 +41,16 @@ function ProductosFetch() {
         // 3. Convertimos el cuerpo de la respuesta a JSON
         const datos = await respuesta.json();
 
-        // 4. NORMALIZAMOS: dejamos los datos con nuestros propios nombres en español. 
-        const normalizados = datos.map((p) => ({
-          id: `fs-${p.id}`,
-          titulo: p.title,
-          precio: p.price,
-          imagen: p.image,
-          categoria: p.category,
-        }));
+        // 4. Filtramos frutas y normalizamos los nombres de la API.
+        const normalizados = datos.products
+          .filter((p) => Array.isArray(p.tags) && p.tags.includes('fruits'))
+          .map((p) => ({
+            id: `fs-${p.id}`,
+            titulo: p.title,
+            precio: p.price,
+            imagen: p.thumbnail,
+            categoria: 'Frutas',
+          }));
 
         setProductos(normalizados);
         setError(null);
@@ -91,14 +93,14 @@ function ProductosFetch() {
     <div>
       <div className="catalogo__barra">
         <h2 className="catalogo__titulo">
-          FakeStoreAPI <span className="etiqueta">fetch</span>
+          DummyJSON <span className="etiqueta">fetch</span>
         </h2>
 
         {/* Input CONTROLADO: su valor vive en el estado "busqueda" */}
         <input
           type="search"
           className="buscador"
-          placeholder="Buscar producto..."
+          placeholder="Buscar fruta..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
